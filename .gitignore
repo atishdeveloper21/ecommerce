@@ -1,0 +1,11 @@
+/vendor/
+/node_modules/
+/docker/logs/
+/.env
+/.env.local
+/.idea/
+/.vscode/
+.DS_Store
+/db_data/
+*.log
+*.cache
