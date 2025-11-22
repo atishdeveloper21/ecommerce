@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+
+  ecommerce_app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: ecommerce-php
+    restart: unless-stopped
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - ecommerce
+
+  ecommerce_web:
+    image: nginx:latest
+    container_name: ecommerce-nginx
+    restart: unless-stopped
+    ports:
+      - "9000:80"           # ecommerce runs at http://localhost:9000
+    volumes:
+      - ./src:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - ecommerce_app
+    networks:
+      - ecommerce
+
+  ecommerce_db:
+    image: mysql:8.0
+    container_name: ecommerce-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ecommerce
+      MYSQL_USER: ecomuser
+      MYSQL_PASSWORD: password
+    volumes:
+      - ecommerce_db_data:/var/lib/mysql
+    ports:
+      - "3307:3306"         # use a different port from Laravel project
+    networks:
+      - ecommerce
+
+networks:
+  ecommerce:
+
+volumes:
+  ecommerce_db_data:
